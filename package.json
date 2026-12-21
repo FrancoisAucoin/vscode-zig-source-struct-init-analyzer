@@ -1,0 +1,70 @@
+{
+    "name": "zig-extra-symbols",
+    "icon": "icons/vscode-extension-icon.png",
+    "publisher": "AucoinStatsInc",
+    "displayName": "Zig Extra Symbols",
+    "description": "An experimental extension that contributes symbol information for Zig structure initializations.",
+    "version": "0.0.1",
+    "engines": {
+        "vscode": "^1.146.0"
+    },
+    "categories": [
+        "Programming Languages"
+    ],
+    "activationEvents": [
+        "onLanguage:zig",
+        "onLanguage:zon"
+    ],
+    "author": {
+        "email": "frank@aucoinstats.com",
+        "name": "François Aucoin",
+        "url": "https://github.com/FrancoisAucoin"
+    },
+    "repository": {
+        "url": "https://github.com/FrancoisAucoin/vscode-zig-source-struct-init-analyzer",
+        "type": "git"
+    },
+    "copyright": "Copyright (c) 2026 François Aucoin. All rights reserved.",
+    "license": "Apache-2.0",
+    "main": "./out/extension.js",
+    "contributes": {
+        "configuration": [
+            {
+                "title": "Zig Extra Symbols",
+                "properties": {
+                    "zigExtraSymbols.validateZigVersion": {
+                        "type": "boolean",
+                        "default": true,
+                        "markdownDescription": "Whether to check the current workspace's Zig version and issue a warning upon detection of an unsupported version. **Note:** The `zig.path` configuration from the official [vscode-zig extension](https://codeberg.org/ziglang/vscode-zig/src/branch/main/package.json) is used to try to determine the path for the Zig toolchain.",
+                        "scope": "resource"
+                    }
+                }
+            }
+        ]
+    },
+    "scripts": {
+        "cleanup": "node -e \"fs.rmSync('./out', { recursive: true, force: true })\"",
+        "vscode:prepublish": "npm run compile",
+        "compile": "tsc -p ./",
+        "watch": "tsc -watch -p ./",
+        "lint": "eslint src",
+        "prepackage": "npm run cleanup && npm run lint && npm run compile",
+        "package": "vsce package",
+        "install-local": "npm run package && code --install-extension *.vsix --force",
+        "uninstall-local": "code --uninstall-extension AucoinStatsInc.zig-extra-symbols",
+        "install-zssai": "node scripts/install-zssai.mjs",
+        "postinstall": "npm run install-zssai"
+    },
+    "devDependencies": {
+        "@types/node": "24.x",
+        "@types/vscode": "^1.146.0",
+        "@vscode/vsce": "^4.1.1",
+        "eslint": "^10.5.0",
+        "tar": "^8.1.9",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.75.0"
+    },
+    "extensionDependencies": [
+        "ziglang.vscode-zig"
+    ]
+}
