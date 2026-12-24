@@ -14,7 +14,7 @@
 import * as tar from "tar";
 import * as fs from "node:fs/promises";
 
-const ARCHIVE_URL = "https://github.com/FrancoisAucoin/zig-source-struct-init-analyzer/releases/download/v0.17.1/zssia-v0.17.1-emscripten-wasm32-nodejs.tar.gz";
+const ARCHIVE_URL = "https://github.com/FrancoisAucoin/zig-source-struct-init-analyzer/releases/download/v0.17.2/zssia-v0.17.2-emscripten-wasm32-nodejs.tar.gz";
 const DIR_NAME = "wasm";
 const FILE_NAME_MJS = "zssia_lib.mjs";
 const FILE_NAME_WORKER = "worker.mjs";

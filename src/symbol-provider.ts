@@ -72,7 +72,7 @@ class MySymbolProvider implements vscode.DocumentSymbolProvider {
                 documentSymbol: new vscode.DocumentSymbol(
                     symbol.field || EMPTY_FIELD_NAME_LABEL,
                     detail,
-                    vscode.SymbolKind.Field,
+                    symbol.is_var_decl ? vscode.SymbolKind.Variable : vscode.SymbolKind.Field,
                     wholeFieldRange,
                     fieldNameRange
                 ),
