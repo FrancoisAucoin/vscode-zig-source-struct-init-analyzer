@@ -19,7 +19,7 @@ const EMPTY_FIELD_NAME_LABEL = "[  ]";
 
 interface MyContainer {
     documentSymbol: vscode.DocumentSymbol;
-    parentIndex?: number;
+    isTopLevel: boolean;
 }
 
 class MySymbolProvider implements vscode.DocumentSymbolProvider {
@@ -59,13 +59,11 @@ class MySymbolProvider implements vscode.DocumentSymbolProvider {
                 document.positionAt(symbol.offset_end)
             );
             let detail: string = "";
-            let parentIndex: number | undefined = undefined;
             if (symbol.parent_offset !== undefined) {
-                const index = symbols.findIndex(s => s.offset_start === symbol.parent_offset);
-                if (index !== -1) {
-                    const parentSymbol = symbols[index];
+                const parentIndex = symbols.findIndex(s => s.offset_start === symbol.parent_offset);
+                if (parentIndex !== -1) {
+                    const parentSymbol = symbols[parentIndex];
                     detail = parentSymbol?.field ?? "";
-                    parentIndex = index;
                 }
             }
             return {
@@ -76,33 +74,43 @@ class MySymbolProvider implements vscode.DocumentSymbolProvider {
                     wholeFieldRange,
                     fieldNameRange
                 ),
-                parentIndex
+                isTopLevel: true // Every symbol begins as "top-level" but gets updated to `false` as soon as it gets pushed into a parent symbol.
             };
         });
 
+        // NOTE: Initially, I was relying on `SymbolInfo.parent_offset` for reconstructing the tree,
+        // but it turns out that it is better (at least I think it is) to simply use the symbol ranges to 
+        // generate the tree, using the tighter range that includes the symbol's range to identify the
+        // symbol's parent.
         containers.forEach((container, index) => {
-            let counter = 0;
-            containers.forEach((c, i) => {
-                if (i !== index && c.parentIndex === index) {
-                    container.documentSymbol.children.push(c.documentSymbol);
-                    if (c.documentSymbol.name === EMPTY_FIELD_NAME_LABEL) {
-                        c.documentSymbol.name = `${EMPTY_FIELD_NAME_LABEL} ${counter++}`;
+            const range = container.documentSymbol.range;
+            let bestParent: MyContainer | undefined = undefined;
+            for (let i = 0; i < containers.length; i++) {
+                if (index !== i) {
+                    const c = containers[i]!;
+                    const r = c.documentSymbol.range;
+                    if (r.contains(range)) {
+                        if (bestParent) {
+                            if (bestParent.documentSymbol.range.contains(r)) {
+                                bestParent = c;
+                            }
+                        } else {
+                            bestParent = c;
+                        }
                     }
                 }
-            });
-        });
-
-        return containers
-            .filter(c => c.parentIndex === undefined)
-            .filter(c => { // NOTE: This step is needed to get rid of argument arrays in places like `print` functions.
-                if (
-                    c.documentSymbol.children.length === 0 &&
-                    c.documentSymbol.name === EMPTY_FIELD_NAME_LABEL
-                ) {
-                    return false;
+            }
+            if (bestParent) {
+                bestParent.documentSymbol.children.push(container.documentSymbol);
+                container.isTopLevel = false;
+                if (container.documentSymbol.name === EMPTY_FIELD_NAME_LABEL) {
+                    container.documentSymbol.name = `[ ${bestParent.documentSymbol.name} ] ${bestParent.documentSymbol.children.length - 1}`;
+                    container.documentSymbol.detail = "";
                 }
-                return true;
-            })
+            }
+        });
+        return containers
+            .filter(c => c.isTopLevel)
             .map(c => c.documentSymbol);
     }
 }

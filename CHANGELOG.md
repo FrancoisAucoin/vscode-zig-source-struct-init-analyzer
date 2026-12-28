@@ -1,3 +1,8 @@
+# 0.0.4
+
+* Migrated to Wasm library [release v0.17.3](https://github.com/FrancoisAucoin/zig-source-struct-init-analyzer/releases/tag/v0.17.3), which improves variable declaration symbol support by allowing initializations preceded by `&` or wrapped inside `()`.
+* In [./src/symbol-provider.ts](./src/symbol-provider.ts), improved symbol tree construction as well as naming of array items.
+
 # 0.0.3
 
 * Updated the [animated GIF preview](./assets/zig-extra-symbols-extension-preview.gif) to showcase the symbols for variable declarations that are parents of structure (and array) initialization symbols.
