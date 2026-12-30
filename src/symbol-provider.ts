@@ -111,6 +111,15 @@ class MySymbolProvider implements vscode.DocumentSymbolProvider {
         });
         return containers
             .filter(c => c.isTopLevel)
+            .filter(c => { // NOTE: This step is needed to get rid of argument arrays in places like `print` functions.
+                if (
+                    c.documentSymbol.children.length === 0 &&
+                    c.documentSymbol.name === EMPTY_FIELD_NAME_LABEL
+                ) {
+                    return false;
+                }
+                return true;
+            })
             .map(c => c.documentSymbol);
     }
 }

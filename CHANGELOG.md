@@ -1,3 +1,7 @@
+# 0.0.5
+
+* Fixed a regression introduced in the last update where the "argument list" arguments passed to functions such as `std.debug.print` don't get filtered out from the symbol list, which causes a bunch of empty `[ ]` root symbols.
+
 # 0.0.4
 
 * Migrated to Wasm library [release v0.17.3](https://github.com/FrancoisAucoin/zig-source-struct-init-analyzer/releases/tag/v0.17.3), which improves variable declaration symbol support by allowing initializations preceded by `&` or wrapped inside `()`.
